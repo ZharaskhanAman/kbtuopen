@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% block title %}Contest day · KBTU Open{% endblock %}
+
 {% block body %}
 
 <style>
@@ -25,9 +27,7 @@
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -.02em;
-    background: linear-gradient(135deg, #1e3a8a 0%, var(--accent) 55%, var(--accent2) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--accent);
     margin-bottom: 10px;
   }
   .contest-date {
@@ -37,78 +37,22 @@
   }
   .contest-date strong { color: var(--gold); }
 
-  /* big countdown */
-  .cd-big {
+  .contest-done {
     display: flex;
-    justify-content: center;
-    gap: 6px;
-    margin-bottom: 12px;
     flex-wrap: wrap;
-  }
-  .cd-big .cd-unit {
-    min-width: 76px;
-    padding: 14px 10px 10px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
     align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 40px;
   }
-  .cd-big .cd-num {
-    font-size: 2.4rem;
-    font-weight: 800;
-    line-height: 1;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    font-variant-numeric: tabular-nums;
-  }
-  .cd-big .cd-label {
-    font-size: .65rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .08em;
-    color: var(--muted);
-    margin-top: 6px;
-  }
-  .cd-big .cd-sep {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--border);
-    align-self: center;
-    margin-bottom: 20px;
-  }
-  .cd-status {
-    text-align: center;
-    font-size: .88rem;
-    color: var(--muted);
-    margin-bottom: 36px;
-  }
-  .cd-live {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    background: rgba(34,197,94,.1);
-    border: 1px solid rgba(34,197,94,.3);
-    color: #16a34a;
-    font-size: .88rem;
-    font-weight: 600;
-    padding: 5px 14px;
-    border-radius: 100px;
-  }
-  .cd-live::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #22c55e;
-    animation: pulse 1.4s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: .3; }
-  }
+  .contest-done strong { display: block; font-size: 1.15rem; margin-bottom: 2px; }
+  .contest-done span { color: #cfdcf5; font-size: .95rem; }
+  .contest-done .btn { background: #fff; color: var(--accent); min-width: 0; }
+  .contest-done .btn:hover { background: var(--surface2); }
 
   /* links section */
   .links-section { margin-top: 8px; }
@@ -155,7 +99,7 @@
     background: rgba(37,99,235,.08);
   }
   .link-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .link-icon { font-size: 1.3rem; flex-shrink: 0; }
+  .link-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: var(--surface2); color: var(--accent); font-family: var(--mono); font-size: .8rem; font-weight: 700; flex-shrink: 0; }
   .link-name {
     font-weight: 700;
     font-size: .95rem;
@@ -180,26 +124,23 @@
 
 <div class="contest-page">
   <div class="contest-badge">KBTU Open Fall 2026</div>
-  <h1 class="contest-title">Contest Day</h1>
+  <h1 class="contest-title">Contest day</h1>
   <p class="contest-date">Sunday, <strong>22 November 2026</strong> · 12:00 Almaty (UTC+5)</p>
 
-  <div class="cd-big" id="cdBig">
-    <div class="cd-unit"><span class="cd-num" id="cdDays">--</span><span class="cd-label">Days</span></div>
-    <div class="cd-sep">:</div>
-    <div class="cd-unit"><span class="cd-num" id="cdHours">--</span><span class="cd-label">Hours</span></div>
-    <div class="cd-sep">:</div>
-    <div class="cd-unit"><span class="cd-num" id="cdMins">--</span><span class="cd-label">Minutes</span></div>
-    <div class="cd-sep">:</div>
-    <div class="cd-unit"><span class="cd-num" id="cdSecs">--</span><span class="cd-label">Seconds</span></div>
+  <div class="contest-done">
+    <div>
+      <strong>The contest is over</strong>
+      <span>205 teams took part. Standings and winners are online.</span>
+    </div>
+    <a href="{% url 'archive' %}?edition=2026%20Fall" class="btn">See results</a>
   </div>
-  <div class="cd-status" id="cdStatus"></div>
 
   <div class="links-section">
     <h2>Useful links</h2>
     <div class="link-list">
       <a class="link-card link-card--primary" href="https://kbtuopen.contest.codeforces.com/" target="_blank" rel="noopener">
         <div class="link-left">
-          <span class="link-icon">🏆</span>
+          <span class="link-icon">KB</span>
           <div>
             <div class="link-name">Contest Page</div>
             <div class="link-desc">kbtuopen.contest.codeforces.com</div>
@@ -209,7 +150,7 @@
       </a>
       <a class="link-card" href="https://codeforces.com/" target="_blank" rel="noopener">
         <div class="link-left">
-          <span class="link-icon">⚡</span>
+          <span class="link-icon">CF</span>
           <div>
             <div class="link-name">Codeforces</div>
             <div class="link-desc">codeforces.com</div>
@@ -219,7 +160,7 @@
       </a>
       <a class="link-card" href="https://kbtuopen.com/" target="_blank" rel="noopener">
         <div class="link-left">
-          <span class="link-icon">🎓</span>
+          <span class="link-icon">OP</span>
           <div>
             <div class="link-name">KBTU Open</div>
             <div class="link-desc">kbtuopen.com</div>
@@ -229,7 +170,7 @@
       </a>
       <a class="link-card" href="https://cplusplus.com/" target="_blank" rel="noopener">
         <div class="link-left">
-          <span class="link-icon">📘</span>
+          <span class="link-icon">C+</span>
           <div>
             <div class="link-name">C++ Reference</div>
             <div class="link-desc">cplusplus.com</div>
@@ -239,7 +180,7 @@
       </a>
       <a class="link-card" href="https://docs.python.org/" target="_blank" rel="noopener">
         <div class="link-left">
-          <span class="link-icon">🐍</span>
+          <span class="link-icon">Py</span>
           <div>
             <div class="link-name">Python Docs</div>
             <div class="link-desc">docs.python.org</div>
@@ -251,48 +192,4 @@
   </div>
 </div>
 
-<script>
-  // Target: 2026-11-22 12:00:00 Almaty (UTC+5) → UTC 07:00:00
-  var target = new Date('2026-11-22T07:00:00Z');
-
-  function pad(n) { return String(n).padStart(2, '0'); }
-
-  function tick() {
-    var now = Date.now();
-    var diff = target - now;
-
-    var statusEl = document.getElementById('cdStatus');
-
-    if (diff <= 0) {
-      document.getElementById('cdDays').textContent  = '00';
-      document.getElementById('cdHours').textContent = '00';
-      document.getElementById('cdMins').textContent  = '00';
-      document.getElementById('cdSecs').textContent  = '00';
-      statusEl.innerHTML = '<span class="cd-live">Contest is live — good luck!</span>';
-      return;
-    }
-
-    var days  = Math.floor(diff / 86400000);
-    var hours = Math.floor((diff % 86400000) / 3600000);
-    var mins  = Math.floor((diff % 3600000)  / 60000);
-    var secs  = Math.floor((diff % 60000)    / 1000);
-
-    document.getElementById('cdDays').textContent  = pad(days);
-    document.getElementById('cdHours').textContent = pad(hours);
-    document.getElementById('cdMins').textContent  = pad(mins);
-    document.getElementById('cdSecs').textContent  = pad(secs);
-
-    if (days === 0 && hours === 0) {
-      statusEl.textContent = 'Starting very soon!';
-    } else if (days === 0) {
-      statusEl.textContent = 'Contest starts today!';
-    } else {
-      statusEl.textContent = '';
-    }
-
-    setTimeout(tick, 1000);
-  }
-
-  tick();
-</script>
 {% endblock %}

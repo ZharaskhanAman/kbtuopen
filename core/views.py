@@ -3,6 +3,7 @@ from django.contrib.auth import  login, get_user_model, logout
 from django.shortcuts import redirect, render
 from kbtuopen import settings
 import hmac
+from zoneinfo import ZoneInfo
 import hashlib
 import time
 from core.models import Team, ContestSettings
@@ -60,9 +61,51 @@ def telegramLoginView(request):
 
 
 def homePageView(request):
-    teams_count = Team.objects.annotate(num_members=Count('members')).filter(num_members__gt=0).count()
-    context = {"user": request.user, "teams_count": teams_count}
+    from core.archive_data import EVENT
+    settings_obj = ContestSettings.load()
+    context = {
+        "user": request.user,
+        "registration_open": settings_obj.is_registration_open,
+        "contest": settings_obj,
+        "event": EVENT,
+        "eyebrow": _home_eyebrow(settings_obj),
+        **_home_share_texts(settings_obj),
+        "results": _latest_results(),
+        "teams_registered": Team.objects.annotate(num_members=Count('members')).filter(num_members__gt=0).count(),
+    }
     return render(request, "index.html", context)
+
+
+def _home_eyebrow(settings_obj):
+    """Line above the home title, e.g. '36th edition · Almaty, KBTU, November 22, 2026'."""
+    from django.utils import timezone
+    start = timezone.localtime(settings_obj.start_at, ZoneInfo("Asia/Almaty"))
+    return f"{settings_obj.edition_number} edition · Almaty, KBTU, {start:%B} {start.day}, {start.year}"
+
+
+def _home_share_texts(settings_obj):
+    """Title and description for link previews, matching the home page mode."""
+    title = f"KBTU Open {settings_obj.season}"
+    if settings_obj.is_registration_open:
+        return {
+            "og_title": f"{title}: registration is open",
+            "og_description": "ICPC-style programming contest at KBTU. Teams of up to three, onsite or online, free for everyone.",
+        }
+    return {"og_title": f"{title}: the biggest Open yet"}
+
+
+def _latest_results():
+    """Headline numbers and the official podium of the latest archived edition."""
+    from core.archive_data import EDITIONS, RESULTS_2026, sponsors_for
+    edition = next(e for e in EDITIONS if e['edition'] == RESULTS_2026['edition'])
+    official = [t for t in edition['teams'] if not t['unofficial']]
+    return {
+        **RESULTS_2026,
+        'played': len(edition['teams']),
+        'official': len(official),
+        'podium': _with_medals(official[:3]),
+        'sponsors': sponsors_for(edition['edition']),
+    }
 
 
 def participant_view(request):
@@ -179,7 +222,7 @@ def delete_team(request):
 def halloffame_view(request):
     from core.archive_data import EDITIONS
     editions = [
-        {**edition, 'podium': [t for t in edition['teams'] if not t['unofficial']][:3]}
+        {**edition, 'podium': [{**t, 'members': _spaced(t['members'])} for t in edition['teams'] if not t['unofficial']][:3]}
         for edition in EDITIONS
     ]
     return render(request, 'halloffame.html', {'editions': editions})
@@ -189,17 +232,37 @@ def archive_standings_view(request):
     from core.archive_data import EDITIONS, sponsors_for
     selected = request.GET.get('edition', EDITIONS[0]['edition'])
     edition_data = next((e for e in EDITIONS if e['edition'] == selected), EDITIONS[0])
+    teams = _with_medals(edition_data['teams'])
     return render(request, 'archive_standings.html', {
         'editions': EDITIONS,
         'selected': {
             **edition_data,
-            'teams': _with_medals(edition_data['teams']),
+            'teams': teams,
+            'official_count': sum(1 for t in teams if not t['unofficial']),
             'sponsors': sponsors_for(edition_data['edition']),
+            'sponsor_list': _sponsor_list(sponsors_for(edition_data['edition'])),
         },
     })
 
 
+SPONSOR_LINKS = {
+    'Nace.ai': {'url': 'https://nace.ai', 'logo': 'nace-logo-black.svg'},
+    'DeepInfra': {'url': 'https://deepinfra.com', 'logo': 'deepinfra.svg', 'dark': True},
+}
+
+
+def _sponsor_list(sponsors):
+    """Split the 'A, B, C' sponsors line into chips, adding link and logo when known."""
+    names = [name.strip() for name in sponsors.split(',') if name.strip()]
+    return [{'name': name, **SPONSOR_LINKS.get(name, {})} for name in names]
+
+
 MEDALS = ('gold', 'silver', 'bronze')
+
+
+def _spaced(members):
+    """Standings store members as 'A,B,C'; show them as 'A, B, C'."""
+    return ', '.join(part.strip() for part in members.split(',') if part.strip())
 
 
 def _with_medals(teams):
@@ -210,7 +273,7 @@ def _with_medals(teams):
         if not team['unofficial'] and awarded < len(MEDALS):
             medal = MEDALS[awarded]
             awarded += 1
-        result.append({**team, 'medal': medal})
+        result.append({**team, 'members': _spaced(team['members']), 'medal': medal})
     return result
 
 

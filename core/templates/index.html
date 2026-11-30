@@ -3,108 +3,210 @@
 
 {% block body %}
 
-<div class="hero">
-  <div class="hero-badge">36th Edition</div>
-  <h1>KBTU OPEN FALL 2026</h1>
-  <p>Regular ICPC-style programming contest organized by Kazakh-British Technical University</p>
-  <p class="hero-date"><span>22 November, 2026</span> · Almaty, Kazakhstan</p>
-  <div class="countdown" id="countdown">
-    <div class="cd-unit"><span class="cd-num" id="cd-days">--</span><span class="cd-label">days</span></div>
-    <div class="cd-sep">:</div>
-    <div class="cd-unit"><span class="cd-num" id="cd-hours">--</span><span class="cd-label">hours</span></div>
-    <div class="cd-sep">:</div>
-    <div class="cd-unit"><span class="cd-num" id="cd-mins">--</span><span class="cd-label">min</span></div>
-    <div class="cd-sep">:</div>
-    <div class="cd-unit"><span class="cd-num" id="cd-secs">--</span><span class="cd-label">sec</span></div>
-  </div>
+<style>
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  [data-enter] > * { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; }
+  [data-enter] > *:nth-child(2) { animation-delay: .08s; }
+  [data-enter] > *:nth-child(3) { animation-delay: .16s; }
+  [data-enter] > *:nth-child(4) { animation-delay: .24s; }
+  @media (prefers-reduced-motion: reduce) { [data-enter] > * { animation: none; } }
 
-  <div class="btn-row">
-    <a href="{% url 'team' %}" class="btn btn-primary">Register your team</a>
-    <a href="{% url 'teams' %}" class="btn btn-secondary">View teams</a>
+  main { padding-bottom: 0; }
+  .res-hero {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 40px 24px;
+    align-items: center;
+    min-height: calc(100svh - 60px);
+    padding: 48px 0;
+    margin: 0;
+  }
+  .res-hero-copy { grid-column: span 7; }
+  .res-hero-stats { grid-column: span 5; }
+  .res-eyebrow { font-family: var(--mono); font-size: .8rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+  .res-hero h1 { font-size: clamp(2.2rem, 6vw, 4.2rem); font-weight: 800; line-height: 1.04; letter-spacing: -.03em; margin-bottom: 20px; }
+  .res-hero h1 span { color: var(--accent); }
+  .res-lead { font-size: 1.1rem; color: var(--muted); max-width: 46ch; margin-bottom: 28px; }
+  .res-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .res-section { margin: 0; padding: 72px 0; overflow: visible; }
+  .res-section + .res-section { border-top: 1px solid var(--border); }
+  .res-section h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -.02em; margin-bottom: 28px; }
+  .res-section h2::after { display: none; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .stat { padding: 28px 24px; border-left: 1px solid var(--border); }
+  .stat:first-child { border-left: 0; }
+  .stat-num { font-family: var(--mono); font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; line-height: 1; color: var(--accent); }
+  .stat-label { margin-top: 10px; color: var(--muted); font-size: .95rem; }
+  .res-hero-stats .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .res-hero-stats .stat:nth-child(3) { border-left: 0; }
+  .res-hero-stats .stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .stats-note { margin-top: 14px; color: var(--muted); font-size: .9rem; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: end; }
+  .step { display: flex; flex-direction: column; }
+  .step--silver { order: 1; }
+  .step--gold { order: 2; }
+  .step--bronze { order: 3; }
+  .step-card { background: var(--surface); border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; padding: 22px 20px; flex: 1; transition: transform .2s; }
+  .step:hover .step-card { transform: translateY(-2px); }
+  .step-place { font-family: var(--mono); font-size: .85rem; color: var(--muted); margin-bottom: 10px; }
+  .step-team { font-size: 1.1rem; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .step-team::after { display: none; }
+  .step-members { font-size: .88rem; color: var(--muted); margin-top: 8px; overflow-wrap: anywhere; }
+  .step-meta { font-family: var(--mono); font-size: .85rem; color: var(--accent); margin-top: 12px; }
+  .step-base { display: grid; place-items: center; font-family: var(--mono); font-size: 2.2rem; font-weight: 700; color: #fff; border-radius: 0 0 var(--radius) var(--radius); }
+  .step--gold .step-base { height: 120px; background: var(--gold); }
+  .step--silver .step-base { height: 84px; background: var(--silver); }
+  .step--bronze .step-base { height: 56px; background: var(--bronze); }
+  .step--gold .step-card { padding-top: 32px; }
+
+  .extras { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 28px; }
+  .extras li { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .extras-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .extras b { font-size: 1.05rem; }
+  .extras-sub { color: var(--muted); font-size: .88rem; }
+
+  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .cd-cell { display: flex; flex-direction: column; align-items: center; padding: 18px 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .cd-n { font-family: var(--mono); font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 700; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .cd-l { margin-top: 8px; font-size: .8rem; color: var(--muted); }
+  .sched { list-style: none; border: 1px solid var(--border); border-radius: var(--radius); }
+  .sched li { display: grid; grid-template-columns: 160px 1fr; gap: 16px; padding: 16px 20px; border-top: 1px solid var(--border); }
+  .sched li:first-child { border-top: 0; }
+  .sched-time { font-family: var(--mono); font-weight: 700; color: var(--accent); }
+  .prize-note { color: var(--muted); margin: -12px 0 20px; }
+  .prize-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .prize { padding: 22px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); display: flex; flex-direction: column; gap: 6px; }
+  .prize--gold { --medal: var(--gold); }
+  .prize--silver { --medal: var(--silver); }
+  .prize--bronze { --medal: var(--bronze); }
+  .prize-place { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: .85rem; color: var(--muted); }
+  .prize-place::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--medal); }
+  .prize b { font-size: 1.6rem; letter-spacing: -.01em; }
+
+  .sponsor-line { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .sponsor-person { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; height: 130px; font-weight: 700; font-size: 1.05rem; }
+
+  .archive-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; background: var(--accent); color: #fff; border-radius: var(--radius); padding: 36px; }
+  .archive-cta h2 { color: #fff; margin: 0 0 6px; }
+  .archive-cta p { color: #cfdcf5; margin: 0; }
+  .archive-cta .btn { background: #fff; color: var(--accent); }
+  .archive-cta .btn:hover { background: var(--surface2); }
+
+  @media (max-width: 820px) {
+    .res-hero { grid-template-columns: 1fr; min-height: 0; padding: 36px 0; }
+    .res-hero-copy, .res-hero-stats { grid-column: auto; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .sponsor-line { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .res-section { padding: 48px 0; }
+    .sched li { grid-template-columns: 1fr; gap: 2px; }
+    .prize-row, .extras { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; gap: 12px; }
+    .step--silver, .step--gold, .step--bronze { order: 0; }
+    .step-card { border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
+    .step--gold .step-base, .step--silver .step-base, .step--bronze .step-base { height: 40px; font-size: 1.3rem; }
+  }
+  @media (max-width: 600px) { .sponsor-line { grid-template-columns: 1fr; } .sponsor-person { height: 72px; } }
+</style>
+
+{% if registration_open %}
+<div class="res-hero" data-enter>
+  <div class="res-hero-copy">
+    <p class="res-eyebrow">{{ eyebrow }}</p>
+    <h1>KBTU Open <span>{{ contest.season }}</span></h1>
+    <p class="res-lead">ICPC-style programming contest organized by Kazakh-British Technical University. Teams of up to three, onsite or online, free for everyone.</p>
+    <div class="res-actions">
+      <a href="{% url 'team' %}" class="btn btn-primary">Register your team</a>
+      <a href="{% url 'teams' %}" class="btn btn-secondary">View teams</a>
+    </div>
+  </div>
+  <div class="res-hero-stats">
+    <div class="countdown" id="countdown" data-start="{{ contest.start_at|date:'c' }}">
+      <div class="cd-cell"><span class="cd-n" id="cd-days">--</span><span class="cd-l">days</span></div>
+      <div class="cd-cell"><span class="cd-n" id="cd-hours">--</span><span class="cd-l">hours</span></div>
+      <div class="cd-cell"><span class="cd-n" id="cd-mins">--</span><span class="cd-l">min</span></div>
+      <div class="cd-cell"><span class="cd-n" id="cd-secs">--</span><span class="cd-l">sec</span></div>
+    </div>
+    <p class="stats-note">{{ teams_registered }} teams registered so far. Contest starts at 12:00 Almaty time.</p>
   </div>
 </div>
 
-<section id="schedule">
+<section class="res-section" id="schedule">
   <h2>Schedule</h2>
-  <div class="timeline">
-    <div class="timeline-item">
-      <div class="timeline-time">10:30 – 11:30</div>
-      <div class="timeline-body">Login & passwords distribution, seating arrangement</div>
-    </div>
-    <div class="timeline-item">
-      <div class="timeline-time">12:00 – 17:00</div>
-      <div class="timeline-body">Contest</div>
-    </div>
-    <div class="timeline-item">
-      <div class="timeline-time">17:00 – 18:00</div>
-      <div class="timeline-body">Closing ceremony & prizes</div>
-    </div>
-  </div>
+  <ol class="sched">
+    {% for time, what in event.schedule %}
+    <li><span class="sched-time">{{ time }}</span><span>{{ what }}</span></li>
+    {% endfor %}
+  </ol>
 </section>
 
-<section id="prizes">
+
+
+{% else %}
+<div class="res-hero" data-enter>
+  <div class="res-hero-copy">
+    <p class="res-eyebrow">{{ eyebrow }}</p>
+    <h1>KBTU Open <span>{{ contest.season }}</span></h1>
+    <p class="res-lead">{{ results.played }} teams from {{ results.countries }} countries solved problems side by side at KBTU. Here is who won.</p>
+    <div class="res-actions">
+      <a href="{% url 'archive' %}?edition={{ results.edition|urlencode }}" class="btn btn-primary">Full standings</a>
+      <a href="{% url 'halloffame' %}" class="btn btn-secondary">Hall of Fame</a>
+    </div>
+  </div>
+  <div class="res-hero-stats">
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-num">{{ results.registered }}</div><div class="stat-label">teams registered</div></div>
+      <div class="stat"><div class="stat-num">{{ results.played }}</div><div class="stat-label">teams in the standings</div></div>
+      <div class="stat"><div class="stat-num">{{ results.participants }}</div><div class="stat-label">participants</div></div>
+      <div class="stat"><div class="stat-num">{{ results.countries }}</div><div class="stat-label">countries</div></div>
+    </div>
+    <p class="stats-note">Medals and the Hall of Fame go to the {{ results.official }} official teams. Other teams joined online or as guests and are marked unofficial.</p>
+  </div>
+</div>
+
+<section class="res-section" id="winners">
+  <h2>Winners</h2>
+  <div class="steps">
+    {% for t in results.podium %}
+    <article class="step step--{{ t.medal }}">
+      <div class="step-card">
+        <p class="step-place">{{ forloop.counter }}{% if forloop.counter == 1 %}st{% elif forloop.counter == 2 %}nd{% else %}rd{% endif %} place</p>
+        <h3 class="step-team">{{ t.team }}</h3>
+        <p class="step-members">{{ t.members }}</p>
+        <p class="step-meta">{{ t.solved }} solved · {{ t.penalty }}</p>
+      </div>
+      <div class="step-base" aria-hidden="true">{{ forloop.counter }}</div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="res-section" id="prizes">
   <h2>Prizes</h2>
-  <p style="color:var(--muted);margin-bottom:20px;font-size:.9rem;">Only onsite participants are eligible for prizes.</p>
-  <div class="prize-grid">
-    <div class="prize-card gold">
-      <div class="prize-place">1st place</div>
-      <div class="prize-medal">🥇</div>
-      <div class="prize-amount">300K KZT</div>
+  <p class="prize-note">{{ event.prize_note }}</p>
+  <div class="prize-row">
+    {% for amount in event.prizes %}
+    <div class="prize prize--{% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% else %}bronze{% endif %}">
+      <span class="prize-place">{{ forloop.counter }}{% if forloop.counter == 1 %}st{% elif forloop.counter == 2 %}nd{% else %}rd{% endif %} place</span>
+      <b>{{ amount }}</b>
     </div>
-    <div class="prize-card silver">
-      <div class="prize-place">2nd place</div>
-      <div class="prize-medal">🥈</div>
-      <div class="prize-amount">200K KZT</div>
-    </div>
-    <div class="prize-card bronze">
-      <div class="prize-place">3rd place</div>
-      <div class="prize-medal">🥉</div>
-      <div class="prize-amount">100K KZT</div>
-    </div>
+    {% endfor %}
   </div>
-  <div class="addl-section">
-    <p class="addl-title">Additional prizes</p>
-    <div class="addl-grid">
-      <div class="addl-card">
-        <div class="addl-icon">🧥</div>
-        <div class="addl-info">
-          <div class="addl-label">Places 1–6</div>
-          <div class="addl-value">Hoodie</div>
-          <div class="addl-sub">36th KBTU OPEN FALL edition</div>
-        </div>
-      </div>
-      <div class="addl-card">
-        <div class="addl-icon">🥙</div>
-        <div class="addl-info">
-          <div class="addl-label">All teams</div>
-          <div class="addl-value">Doners</div>
-          <div class="addl-sub">Traditionally from KBTU</div>
-        </div>
-      </div>
-      <div class="addl-card addl-card--special">
-        <div class="addl-icon">🏆</div>
-        <div class="addl-info">
-          <div class="addl-label">Special award</div>
-          <div class="addl-value">Best women's team</div>
-          <div class="addl-sub">Separate category prize</div>
-        </div>
-      </div>
-      <div class="addl-card addl-card--special">
-        <div class="addl-icon">🎓</div>
-        <div class="addl-info">
-          <div class="addl-label">Special award</div>
-          <div class="addl-value">Best school team</div>
-          <div class="addl-sub">+ 100% KBTU Grant!</div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <ul class="extras">
+    {% for label, value, sub in event.extra_prizes %}
+    <li><span class="extras-label">{{ label }}</span><b>{{ value }}</b><span class="extras-sub">{{ sub }}</span></li>
+    {% endfor %}
+  </ul>
 </section>
 
-<section id="sponsors">
-  <h2>Sponsors</h2>
-
-  <div class="sponsor-row">
+<section class="res-section" id="sponsors">
+  <h2>{% if registration_open %}Sponsors{% else %}Sponsors of Fall 2026{% endif %}</h2>
+  <div class="sponsor-line">
     <a href="https://nace.ai" target="_blank" rel="noopener" class="sponsor-card">
       <img alt="nace.ai" src="{% static 'nace-logo-black.svg' %}">
       <span class="sponsor-card-name">nace.ai</span>
@@ -112,6 +214,7 @@
     <a href="https://deepinfra.com" target="_blank" rel="noopener" class="sponsor-card sponsor-card--dark">
       <img alt="DeepInfra" src="{% static 'deepinfra.svg' %}">
     </a>
+    <div class="sponsor-person">Diana Bayandina</div>
     <a href="https://kbtu.edu.kz" target="_blank" rel="noopener" class="sponsor-card">
       <img alt="KBTU" src="{% static 'kbtu2.png' %}">
       <span class="sponsor-card-name">kbtu.edu.kz</span>
@@ -119,7 +222,17 @@
   </div>
 </section>
 
-<section id="follow">
+<section class="res-section" id="archive-link">
+  <div class="archive-cta">
+    <div>
+      <h2>Every edition since 2019</h2>
+      <p>Full standings and podiums of each KBTU Open.</p>
+    </div>
+    <a href="{% url 'archive' %}" class="btn">Open the archive</a>
+  </div>
+</section>
+
+<section class="res-section" id="follow">
   <h2>Follow us</h2>
   <div class="telegram-wrap">
     <script async src="https://telegram.org/js/telegram-widget.js?22"
@@ -129,7 +242,7 @@
   </div>
 </section>
 
-<section id="faq">
+<section class="res-section" id="faq">
   <h2>FAQ</h2>
   <div class="faq-list">
     <details>
@@ -159,7 +272,7 @@
     <details>
       <summary>Is there an age limit?</summary>
       <div class="faq-body">
-        There is <strong>NO age limit</strong> for KBTU Open 2026 Fall! 🎉 Whether you're a school student, university student, graduate, or experienced programmer — everyone can participate!
+        There is <strong>no age limit</strong> at KBTU Open. Whether you're a school student, university student, graduate, or experienced programmer — everyone can participate!
       </div>
     </details>
     <details>
@@ -169,7 +282,7 @@
       </div>
     </details>
     <details>
-      <summary>What kind of problems will we solve?</summary>
+      <summary>What kind of problems are there?</summary>
       <div class="faq-body">
         Problems are similar to those found on Codeforces. For an example, see:
         <a href="https://codeforces.com/problemset/problem/4/A" target="_blank" rel="noopener">codeforces.com/problemset/problem/4/A</a>.
@@ -190,27 +303,23 @@
   </div>
 </section>
 
+{% if registration_open %}
 <script>
-  (function() {
-    var event = new Date('2026-11-22T12:00:00+06:00');
+  (function () {
+    var box = document.getElementById('countdown');
+    if (!box) return;
+    var start = new Date(box.dataset.start);
     function pad(n) { return String(n).padStart(2, '0'); }
     function tick() {
-      var diff = event - Date.now();
-      if (diff <= 0) {
-        document.getElementById('countdown').innerHTML = '<span style="color:var(--accent);font-weight:700;">Contest is live! 🚀</span>';
-        return;
-      }
-      var d = Math.floor(diff / 86400000);
-      var h = Math.floor(diff % 86400000 / 3600000);
-      var m = Math.floor(diff % 3600000 / 60000);
-      var s = Math.floor(diff % 60000 / 1000);
-      document.getElementById('cd-days').textContent = pad(d);
-      document.getElementById('cd-hours').textContent = pad(h);
-      document.getElementById('cd-mins').textContent = pad(m);
-      document.getElementById('cd-secs').textContent = pad(s);
+      var diff = Math.max(0, start - Date.now());
+      document.getElementById('cd-days').textContent = pad(Math.floor(diff / 86400000));
+      document.getElementById('cd-hours').textContent = pad(Math.floor(diff % 86400000 / 3600000));
+      document.getElementById('cd-mins').textContent = pad(Math.floor(diff % 3600000 / 60000));
+      document.getElementById('cd-secs').textContent = pad(Math.floor(diff % 60000 / 1000));
     }
     tick();
     setInterval(tick, 1000);
   })();
 </script>
+{% endif %}
 {% endblock %}

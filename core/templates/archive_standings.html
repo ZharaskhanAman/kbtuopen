@@ -1,62 +1,69 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Archive · KBTU Open{% endblock %}
 
 {% block body %}
-<div style="max-width:860px;margin:0 auto;">
-  <h1 style="font-size:2rem;font-weight:800;margin-bottom:8px;">Archive Standings</h1>
-  <p style="color:var(--muted);margin-bottom:28px;">Past KBTU Open results.</p>
-
-  <!-- Edition tabs -->
-  <div class="archive-tabs">
+<div class="arc">
+  <div class="arc-tabs" role="navigation" aria-label="Editions">
     {% for ed in editions %}
     <a href="?edition={{ ed.edition|urlencode }}"
-       class="archive-tab {% if ed.edition == selected.edition %}active{% endif %}">
-      {{ ed.edition }}
-    </a>
+       class="arc-tab {% if ed.edition == selected.edition %}active{% endif %}"
+       {% if ed.edition == selected.edition %}aria-current="page"{% endif %}>{{ ed.edition }}</a>
     {% endfor %}
   </div>
 
-  <!-- Selected edition header -->
-  <div class="archive-header">
+  <header class="arc-head">
     <div>
-      <div class="archive-edition-title">{{ selected.edition }}</div>
-      {% if selected.sponsors %}<div class="archive-sponsors">Sponsored by {{ selected.sponsors }}</div>{% endif %}
-      <div style="font-size:.82rem;color:var(--muted);">{{ selected.teams|length }} participants</div>
+      <h1 class="arc-title">{{ selected.edition }}</h1>
+      {% if selected.sponsor_list %}
+      <div class="arc-sponsors">
+        <span class="arc-sponsors-label">Sponsored by</span>
+        {% for s in selected.sponsor_list %}
+        {% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener" class="sponsor-chip{% if s.dark %} sponsor-chip--dark{% endif %}">
+          {% if s.logo %}<img src="{% static s.logo %}" alt="{% if s.dark %}{{ s.name }}{% endif %}">{% if not s.dark %}<span>{{ s.name }}</span>{% endif %}{% else %}{{ s.name }}{% endif %}
+        </a>{% else %}<span class="sponsor-chip">{{ s.name }}</span>{% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
     </div>
+    <div class="arc-facts">
+      <div><b>{{ selected.teams|length }}</b><span>teams</span></div>
+      <div><b>{{ selected.official_count }}</b><span>official</span></div>
+    </div>
+  </header>
+
+  <div class="arc-tools">
+    {% if selected.official_count != selected.teams|length %}
+    <label class="arc-toggle"><input type="checkbox" id="officialOnly"> Official teams only</label>
+    {% else %}<span></span>{% endif %}
     {% if selected.url %}
-    <a href="{{ selected.url }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding:7px 16px;font-size:.82rem;min-width:0;">
-      Codeforces ↗
-    </a>
+    <a href="{{ selected.url }}" target="_blank" rel="noopener" class="btn btn-secondary arc-cf">Codeforces ↗</a>
     {% endif %}
   </div>
 
-  <!-- Standings table -->
   <div class="archive-table-wrap">
-    <table class="archive-table">
+    <table class="archive-table" id="standings">
       <thead>
         <tr>
-          <th>#</th>
+          <th class="rank-cell">#</th>
           <th>Team</th>
-          <th>Members</th>
-          <th>Solved</th>
-          <th>Penalty</th>
+          <th class="num">Solved</th>
+          <th class="num">Penalty</th>
         </tr>
       </thead>
       <tbody>
         {% for t in selected.teams %}
         <tr class="{% if t.unofficial %}row-unofficial{% endif %} {% if t.medal %}row-{{ t.medal }}{% endif %}">
           <td class="rank-cell">
-            {% if t.medal == 'gold' %}🥇
-            {% elif t.medal == 'silver' %}🥈
-            {% elif t.medal == 'bronze' %}🥉
-            {% else %}{{ t.rank }}{% endif %}
+            {% if t.medal %}<b class="rank-chip {{ t.medal }}">{{ t.rank }}</b>{% else %}{{ t.rank }}{% endif %}
           </td>
           <td class="team-cell">
-            {{ t.team }}
-            {% if t.unofficial %}<span class="badge-unofficial">unofficial</span>{% endif %}
+            <div class="team-name">{{ t.team }}{% if t.unofficial %}<span class="badge-unofficial">unofficial</span>{% endif %}</div>
+            {% if t.members %}<div class="members-cell">{{ t.members }}</div>{% endif %}
           </td>
-          <td class="members-cell">{{ t.members }}</td>
-          <td class="solved-cell">{{ t.solved }}</td>
-          <td class="penalty-cell">{{ t.penalty }}</td>
+          <td class="solved-cell num">{{ t.solved }}</td>
+          <td class="penalty-cell num">{{ t.penalty }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -65,88 +72,76 @@
 </div>
 
 <style>
-  .archive-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 24px;
-  }
-  .archive-tab {
-    padding: 6px 14px;
-    border-radius: 8px;
-    font-size: .82rem;
-    font-weight: 600;
-    color: var(--muted);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    transition: .15s;
-    text-decoration: none;
-  }
-  .archive-tab:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
-  .archive-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .arc { max-width: var(--max); margin: 0 auto; padding-top: 40px; }
+  .arc-eyebrow { font-family: var(--mono); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .arc h1 { font-size: clamp(1.8rem, 4.5vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin-bottom: 14px; }
+  .arc h1 span { color: var(--accent); }
+  .arc-lead { color: var(--muted); font-size: 1.05rem; max-width: 56ch; margin-bottom: 28px; }
 
-  .archive-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
-    gap: 12px;
-  }
-  .archive-edition-title { font-size: 1.25rem; font-weight: 700; }
+  .arc-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 36px; }
+  .arc-tab { text-align: center; padding: 10px 8px; font-size: .85rem; font-weight: 600; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; white-space: nowrap; transition: border-color .15s, color .15s, transform .15s; }
+  .arc-tab:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-1px); text-decoration: none; }
+  .arc-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  .archive-table-wrap { overflow-x: auto; }
-  .archive-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: .88rem;
-  }
-  .archive-table th {
-    text-align: left;
-    padding: 10px 12px;
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    border-bottom: 2px solid var(--border);
-    white-space: nowrap;
-  }
-  .archive-table td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: middle;
-  }
+  .arc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+  .arc-title { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -.02em; margin: 0; display: block; }
+  .arc-title::after { display: none; }
+  .arc-sponsors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+  .arc-sponsors-label { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+  .sponsor-chip { display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font-size: .9rem; font-weight: 600; transition: border-color .15s, transform .15s; }
+  a.sponsor-chip:hover { border-color: var(--accent); transform: translateY(-1px); text-decoration: none; }
+  .sponsor-chip img { display: block; height: 20px; width: auto; }
+  .sponsor-chip img + span { margin-left: 8px; }
+  .sponsor-chip--dark { background: #16213e; border-color: #16213e; }
+  .arc-facts { display: flex; gap: 12px; }
+  .arc-facts div { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 10px 18px; min-width: 96px; }
+  .arc-facts b { display: block; font-family: var(--mono); font-size: 1.5rem; color: var(--accent); line-height: 1.1; }
+  .arc-facts span { font-size: .8rem; color: var(--muted); }
+
+  .arc-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; min-height: 36px; }
+  .arc-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 500; cursor: pointer; }
+  .arc-toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .arc-cf { padding: 7px 16px; font-size: .85rem; min-width: 0; }
+
+  .archive-table-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
+  .archive-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .archive-table th { text-align: left; padding: 12px 14px; font-family: var(--mono); font-size: .75rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--surface); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .archive-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
   .archive-table tr:last-child td { border-bottom: none; }
-  .archive-table tr:hover td { background: var(--surface); }
+  .archive-table tbody tr { transition: background .12s; }
+  .archive-table tbody tr:hover td { background: var(--surface); }
+  .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th.num { text-align: right; }
 
-  .rank-cell { font-weight: 700; width: 48px; text-align: center; font-size: 1rem; }
-  .team-cell { font-weight: 600; }
-  .members-cell { color: var(--muted); font-size: .82rem; }
-  .solved-cell { font-weight: 700; color: var(--accent); text-align: center; width: 60px; }
-  .penalty-cell { color: var(--muted); text-align: right; white-space: nowrap; width: 70px; }
+  .rank-cell { width: 56px; text-align: center; font-family: var(--mono); font-weight: 700; }
+  .team-name { font-weight: 700; overflow-wrap: anywhere; }
+  .members-cell { color: var(--muted); font-size: .85rem; margin-top: 2px; overflow-wrap: anywhere; }
+  .solved-cell { font-weight: 700; color: var(--accent); width: 80px; }
+  .penalty-cell { color: var(--muted); width: 90px; }
 
-  .row-gold td { background: rgba(217,119,6,.05); }
-  .row-silver td { background: rgba(100,116,139,.05); }
-  .row-bronze td { background: rgba(180,83,9,.04); }
-  .row-unofficial td { opacity: .6; }
-
-  .archive-sponsors { font-size: .85rem; color: var(--muted); margin: 2px 0 4px; }
-  .badge-unofficial {
-    display: inline-block;
-    font-size: .7rem;
-    font-weight: 600;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: var(--surface2);
-    color: var(--muted);
-    margin-left: 6px;
-    vertical-align: middle;
-  }
+  .row-gold td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+  .row-silver td:first-child { box-shadow: inset 3px 0 0 var(--silver); }
+  .row-bronze td:first-child { box-shadow: inset 3px 0 0 var(--bronze); }
+  .row-gold td, .row-silver td, .row-bronze td { background: var(--surface); }
+  .row-unofficial .team-name, .row-unofficial .members-cell, .row-unofficial .num { color: var(--muted); font-weight: 500; }
+  .badge-unofficial { display: inline-block; font-size: .7rem; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--surface2); color: var(--muted); margin-left: 8px; vertical-align: middle; }
+  .official-only .row-unofficial { display: none; }
 
   @media (max-width: 600px) {
-    .members-cell { display: none; }
-    .archive-table th:nth-child(3) { display: none; }
+    .arc-tabs { grid-template-columns: repeat(3, 1fr); }
+    .arc-facts div { min-width: 0; padding: 8px 14px; }
+    .archive-table th, .archive-table td { padding: 10px; }
+    .penalty-cell { width: auto; }
   }
 </style>
+<script>
+  (function () {
+    var box = document.getElementById('officialOnly');
+    if (!box) return;
+    box.addEventListener('change', function () {
+      document.getElementById('standings').classList.toggle('official-only', box.checked);
+    });
+  })();
+</script>
 
 {% endblock %}

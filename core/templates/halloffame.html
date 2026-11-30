@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block title %}Hall of Fame · KBTU Open{% endblock %}
+
 {% block body %}
 <div style="max-width:860px;margin:0 auto;">
   <h1 style="font-size:2rem;font-weight:800;margin-bottom:8px;">Hall of Fame</h1>
@@ -13,7 +15,7 @@
       <div class="hof-podium">
         {% for t in ed.podium %}
         <div class="hof-place {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% else %}bronze{% endif %}">
-          {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% else %}🥉{% endif %}
+          <b class="rank-chip {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% else %}bronze{% endif %}">{{ forloop.counter }}</b>
           <div>
             <span>{{ t.team }}</span>
             {% if t.members %}<div class="hof-members">{{ t.members }}</div>{% endif %}

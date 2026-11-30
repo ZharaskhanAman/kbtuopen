@@ -5,6 +5,7 @@ from .telegram import build_credentials_message, build_online_message, send_mess
 from django.core.cache import cache
 from django.utils import timezone
 import logging
+from datetime import datetime, timezone as dt_timezone
 
 logger = logging.getLogger(__name__)
 
@@ -121,6 +122,10 @@ class Participant(models.Model):
         return self.full_name
 
 
+# 22 Nov 2026, 12:00 Almaty (UTC+5)
+DEFAULT_START_AT = datetime(2026, 11, 22, 7, 0, tzinfo=dt_timezone.utc)
+
+
 class ContestSettings(models.Model):
     is_registration_open = models.BooleanField(default=True)
     checkin_pin = models.CharField(
@@ -156,6 +161,20 @@ class ContestSettings(models.Model):
     )
     print_place_date = models.CharField(
         "place and date for printouts", max_length=100, default="Almaty, KBTU, November 22, 2026",
+    )
+
+    edition_number = models.CharField(
+        "edition", max_length=20, default="36th",
+        help_text="Номер издания для строки над заголовком на главной, например 36th → «36th edition».",
+    )
+    season = models.CharField(
+        "season", max_length=50, default="Fall 2026",
+        help_text="Сезон и год: идёт в заголовок «KBTU Open <сезон>» на главной.",
+    )
+    start_at = models.DateTimeField(
+        "contest start", default=DEFAULT_START_AT,
+        help_text="Старт контеста. Время вводится в UTC: Алматы = UTC+5, 12:00 в Алматы = 07:00 UTC. "
+        "Из него берутся таймер и дата на главной.",
     )
 
     def save(self, *args, **kwargs):

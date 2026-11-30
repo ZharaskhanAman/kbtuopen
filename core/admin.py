@@ -153,6 +153,10 @@ class ContestSettingsAdmin(admin.ModelAdmin):
         ("Регистрация и check-in", {"fields": ("is_registration_open", "checkin_pin")}),
         ("Логины и Codeforces", {"fields": ("login_prefix_value", "codeforces_contest_id")}),
         ("Печать и Telegram", {"fields": ("contest_url", "print_title", "print_place_date")}),
+        (
+            "Главная страница",
+            {"fields": ("edition_number", "season", "start_at")},
+        ),
     )
 
     def changelist_view(self, request, extra_context=None):

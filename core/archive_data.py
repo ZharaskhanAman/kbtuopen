@@ -1003,3 +1003,32 @@ SPONSORS_BY_YEAR = {
 def sponsors_for(edition_name):
     """Return the sponsors line for an edition like '2026 Fall', or ''."""
     return SPONSORS_BY_YEAR.get(int(edition_name[:4]), "")
+
+
+# Headline numbers of the latest edition. Registered / participants / countries
+# come from the registration list and standings; teams played is derived below.
+RESULTS_2026 = {
+    "edition": "2026 Fall",
+    "registered": 338,
+    "participants": 546,
+    "countries": 8,
+}
+
+
+# What the home page shows while registration is open (ContestSettings.is_registration_open).
+# Update these for the next KBTU Open. Edition number, season and start time are edited in Contest settings in the admin.
+EVENT = {
+    "schedule": [
+        ("10:30 – 11:30", "Login & passwords distribution, seating arrangement"),
+        ("12:00 – 17:00", "Contest"),
+        ("17:00 – 18:00", "Closing ceremony & prizes"),
+    ],
+    "prizes": ["300K KZT", "200K KZT", "100K KZT"],
+    "prize_note": "Only onsite participants are eligible for prizes.",
+    "extra_prizes": [
+        ("Places 1–6", "Hoodie", "36th KBTU OPEN FALL edition"),
+        ("All teams", "Doners", "Traditionally from KBTU"),
+        ("Special award", "Best women's team", "Separate category prize"),
+        ("Special award", "Best school team", "+ 100% KBTU Grant!"),
+    ],
+}

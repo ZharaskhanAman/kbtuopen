@@ -1,42 +1,52 @@
 <!doctype html>
+{% load static %}
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KBTU OPEN FALL 2026</title>
+  <title>{% block title %}KBTU Open Fall 2026 · Results{% endblock %}</title>
+  <meta name="theme-color" content="#0b4aa8">
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
 
   <!-- OG / Social -->
+  <meta name="description" content="Results of KBTU Open Fall 2026: 205 teams from 8 countries. Standings, winners and the archive of every KBTU Open since 2019.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="KBTU OPEN FALL 2026 — 36th Edition">
-  <meta property="og:description" content="Regular ICPC-style programming contest organized by Kazakh-British Technical University. 22 November 2026, Almaty.">
-  <meta property="og:url" content="https://kbtuopen.fly.dev/">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="KBTU OPEN FALL 2026">
-  <meta name="twitter:description" content="ICPC-style programming contest. 22 November 2026, Almaty, Kazakhstan.">
-  <meta name="description" content="Regular ICPC-style programming contest organized by Kazakh-British Technical University. 22 November 2026, Almaty.">
+  <meta property="og:site_name" content="KBTU Open">
+  <meta property="og:title" content="{{ og_title|default:'KBTU Open Fall 2026: the biggest Open yet' }}">
+  <meta property="og:description" content="{{ og_description|default:'205 teams from 8 countries. See the winners, the full standings and every past edition.' }}">
+  <meta property="og:url" content="https://kbtuopen.com/">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'og.png' %}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ og_title|default:'KBTU Open Fall 2026: the biggest Open yet' }}">
+  <meta name="twitter:description" content="{{ og_description|default:'205 teams from 8 countries. See the winners, the full standings and every past edition.' }}">
+  <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'og.png' %}">
 
-  <!-- Inter font -->
+  <!-- Onest (text) + JetBrains Mono (numbers) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
       --bg: #ffffff;
-      --surface: #f8fafc;
-      --surface2: #f1f5f9;
-      --border: #e2e8f0;
-      --accent: #2563eb;
-      --accent2: #7c3aed;
-      --gold: #d97706;
-      --silver: #64748b;
-      --bronze: #b45309;
-      --text: #0f172a;
-      --muted: #64748b;
-      --radius: 12px;
+      --surface: #f4f7fc;
+      --surface2: #e9eff8;
+      --border: #d5deec;
+      --accent: #0b4aa8;
+      --accent-ink: #083a85;
+      --accent2: #0b2f6b;
+      --gold: #a96a05;
+      --silver: #55657f;
+      --bronze: #9a4a12;
+      --text: #0a1a33;
+      --muted: #55657f;
+      --radius: 8px;
       --max: 860px;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     html { scroll-behavior: smooth; overflow-x: clip; }
@@ -44,7 +54,7 @@
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Onest', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 16px;
       line-height: 1.6;
       overflow-x: clip;
@@ -65,8 +75,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
+      background: #fff;
       border-bottom: 1px solid var(--border);
       padding: 0 20px;
     }
@@ -76,40 +85,71 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 56px;
+      height: 60px;
       gap: 12px;
     }
     .nav-brand {
-      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
       font-size: .95rem;
-      letter-spacing: .02em;
+      letter-spacing: .01em;
       white-space: nowrap;
       flex-shrink: 0;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--text);
     }
+    .nav-brand:hover { text-decoration: none; }
+    .nav-mark {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: .8rem;
+      font-weight: 700;
+    }
+    .nav-brand small { color: var(--muted); font-weight: 500; font-size: .85rem; }
     .nav-links {
       display: flex;
       gap: 2px;
       align-items: center;
     }
     .nav-links a {
+      position: relative;
       color: var(--muted);
-      font-size: .82rem;
+      font-size: .875rem;
+      font-weight: 500;
       padding: 6px 11px;
-      border-radius: 6px;
-      transition: color .2s, background .2s;
+      transition: color .2s;
       white-space: nowrap;
     }
-    .nav-links a:hover { color: var(--text); background: var(--surface2); text-decoration: none; }
-    .nav-cta {
-      background: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
-      color: #fff !important;
-      -webkit-text-fill-color: #fff !important;
-      border-radius: 7px !important;
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 11px; right: 11px; bottom: 2px;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .2s;
     }
-    .nav-cta:hover { opacity: .9; background: linear-gradient(135deg, var(--accent), var(--accent2)) !important; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-links a:focus-visible, .btn:focus-visible, .btn-submit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .nav-links a.nav-cta {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 6px;
+      margin-left: 6px;
+      padding: 7px 14px;
+      transition: background .2s, transform .15s;
+    }
+    .nav-links a.nav-cta::after { display: none; }
+    .nav-links a.nav-cta:hover { background: var(--accent-ink); transform: translateY(-1px); }
     /* hamburger */
     .nav-hamburger {
       display: none;
@@ -186,7 +226,7 @@
     .field-group select option { background: var(--surface2); }
     .field-errorlist {
       list-style: none;
-      color: #f87171;
+      color: #b91c1c;
       font-size: .8rem;
       margin-bottom: 6px;
     }
@@ -196,7 +236,7 @@
       padding: 12px;
       border: none;
       border-radius: 8px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: var(--accent);
       color: #fff;
       font-size: 1rem;
       font-weight: 700;
@@ -209,9 +249,9 @@
       display: inline-block;
       padding: 8px 18px;
       border-radius: 8px;
-      border: 1px solid #f87171;
+      border: 1px solid #b91c1c;
       background: transparent;
-      color: #f87171;
+      color: #b91c1c;
       font-size: .875rem;
       font-weight: 600;
       cursor: pointer;
@@ -256,13 +296,6 @@
       padding: 60px 20px 50px;
       position: relative;
     }
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(37,99,235,.08) 0%, transparent 70%);
-      pointer-events: none;
-    }
     .hero-badge {
       display: inline-block;
       background: var(--surface2);
@@ -281,9 +314,7 @@
       font-weight: 800;
       line-height: 1.15;
       letter-spacing: -.02em;
-      background: linear-gradient(135deg, #1e3a8a 0%, var(--accent) 55%, var(--accent2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--accent);
       margin-bottom: 16px;
     }
     .hero p {
@@ -305,76 +336,12 @@
     }
     .hero-date span { color: var(--gold); }
 
-    /* COUNTDOWN */
-    .countdown {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 4px;
-      margin: 16px auto 28px;
-    }
-    .cd-unit {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      min-width: 62px;
-    }
-    .cd-num {
-      font-size: 1.6rem;
-      font-weight: 800;
-      line-height: 1;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-variant-numeric: tabular-nums;
-    }
-    .cd-label {
-      font-size: .65rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: .08em;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-    .cd-sep {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--border);
-      padding: 0 2px;
-      margin-bottom: 16px;
-    }
-    .teams-count {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 16px;
-      background: rgba(37,99,235,.08);
-      border: 1px solid rgba(37,99,235,.18);
-      border-radius: 100px;
-      padding: 5px 14px;
-      font-size: .82rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
-    .teams-count::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #22c55e;
-      flex-shrink: 0;
-    }
-
     .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .btn-row .btn { min-width: 200px; text-align: center; }
     .btn {
       display: inline-block;
-      padding: 11px 28px;
-      border-radius: 8px;
+      padding: 11px 24px;
+      border-radius: 6px;
       font-size: .95rem;
       font-weight: 600;
       cursor: pointer;
@@ -382,11 +349,11 @@
     }
     .btn:hover { transform: translateY(-2px); text-decoration: none; }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: var(--accent);
       color: #fff;
-      box-shadow: 0 4px 20px rgba(79,142,247,.35);
+      
     }
-    .btn-primary:hover { box-shadow: 0 6px 28px rgba(79,142,247,.5); }
+    .btn-primary:hover { background: var(--accent-ink); }
     .btn-secondary {
       background: var(--surface2);
       color: var(--text);
@@ -411,141 +378,6 @@
       background: var(--border);
     }
 
-    /* SCHEDULE */
-    .timeline { display: flex; flex-direction: column; gap: 0; }
-    .timeline-item {
-      display: grid;
-      grid-template-columns: 140px 1fr;
-      gap: 0 24px;
-      position: relative;
-    }
-    .timeline-item + .timeline-item { margin-top: 0; }
-    .timeline-item::before {
-      content: "";
-      position: absolute;
-      left: 139px;
-      top: 18px;
-      bottom: -18px;
-      width: 1px;
-      background: var(--border);
-    }
-    .timeline-item:last-child::before { display: none; }
-    .timeline-time {
-      text-align: right;
-      font-size: .85rem;
-      font-weight: 600;
-      color: var(--accent);
-      padding: 14px 0;
-    }
-    .timeline-body {
-      position: relative;
-      padding: 14px 0 14px 28px;
-      color: var(--text);
-    }
-    .timeline-body::before {
-      content: "";
-      position: absolute;
-      left: -5px;
-      top: 20px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: 2px solid var(--bg);
-    }
-    @media (max-width: 480px) {
-      .timeline-item { grid-template-columns: 1fr; gap: 0; }
-      .timeline-item::before { display: none; }
-      .timeline-time { text-align: left; padding: 14px 0 2px; font-size: .8rem; }
-      .timeline-body { padding: 0 0 16px 0; }
-      .timeline-body::before { display: none; }
-    }
-
-    /* PRIZES */
-    .prize-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    @media (max-width: 580px) { .prize-grid { grid-template-columns: 1fr; } }
-    .prize-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px 20px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .prize-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-    }
-    .prize-card.gold::before { background: var(--gold); }
-    .prize-card.silver::before { background: var(--silver); }
-    .prize-card.bronze::before { background: var(--bronze); }
-    .prize-place {
-      font-size: .8rem;
-      font-weight: 700;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    .prize-card.gold .prize-place { color: var(--gold); }
-    .prize-card.silver .prize-place { color: var(--silver); }
-    .prize-card.bronze .prize-place { color: var(--bronze); }
-    .prize-medal { font-size: 2rem; margin-bottom: 10px; }
-    .prize-amount {
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-    /* ADDITIONAL PRIZES */
-    .addl-section { margin-top: 20px; }
-    .addl-title {
-      font-size: .75rem;
-      font-weight: 700;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-    .addl-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    @media (max-width: 520px) { .addl-grid { grid-template-columns: 1fr; } }
-    .addl-card {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      transition: border-color .2s, background .2s;
-    }
-    .addl-card:hover { background: var(--surface2); border-color: #3a4560; }
-    .addl-card--special { border-color: rgba(124,92,252,.3); }
-    .addl-card--special:hover { border-color: var(--accent2); }
-    .addl-icon { font-size: 1.75rem; flex-shrink: 0; line-height: 1; }
-    .addl-label {
-      font-size: .7rem;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-    .addl-card--special .addl-label { color: var(--accent2); }
-    .addl-value { font-size: 1rem; font-weight: 700; color: var(--text); }
-    .addl-sub { font-size: .8rem; color: var(--muted); margin-top: 2px; }
-
     /* HALL OF FAME */
     .hof-list {
       display: grid;
@@ -557,9 +389,9 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
-      transition: border-color .2s, box-shadow .2s;
+      transition: border-color .2s, transform .2s;
     }
-    .hof-edition:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(37,99,235,.08); }
+    .hof-edition:hover { border-color: var(--accent); transform: translateY(-2px); }
     .hof-year {
       font-size: .78rem;
       font-weight: 700;
@@ -584,6 +416,23 @@
       font-weight: 600;
       color: var(--text);
     }
+    .rank-chip {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 22px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--muted);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: .75rem;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .rank-chip.gold { background: var(--gold); }
+    .rank-chip.silver { background: var(--silver); }
+    .rank-chip.bronze { background: var(--bronze); }
     .hof-place span { color: var(--muted); font-weight: 500; }
     .hof-place.gold span { color: var(--gold); font-weight: 700; }
     .hof-place.silver span { color: var(--silver); font-weight: 600; }
@@ -619,8 +468,7 @@
       border-color: var(--accent);
       background: #fff;
       transform: translateY(-3px);
-      box-shadow: 0 8px 24px rgba(37,99,235,.1);
-      text-decoration: none;
+            text-decoration: none;
     }
     .sponsor-card img {
       display: block;
@@ -646,7 +494,7 @@
       background: #16213e;
       border-color: #1a2a4a;
     }
-    .sponsor-card--dark:hover { background: #1a2748; border-color: var(--accent); box-shadow: 0 8px 24px rgba(37,99,235,.15); }
+    .sponsor-card--dark:hover { background: #1a2748; border-color: var(--accent);  }
     .sponsor-card--dark img { filter: none; max-height: 44px; }
     .sponsor-card--dark:hover img { filter: none; }
     .sponsor-card--dark .sponsor-card-name { color: #94a3b8; }
@@ -700,27 +548,38 @@
 
     /* FOOTER */
     footer {
-      border-top: 1px solid var(--border);
-      text-align: center;
+      margin-top: 64px;
+      background: var(--accent2);
+      color: #c9d6ee;
       padding: 28px 20px;
-      color: var(--muted);
       font-size: .875rem;
     }
-    footer a { color: var(--muted); }
-    footer a:hover { color: var(--text); }
+    .footer-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px 24px;
+      align-items: center;
+    }
+    .footer-brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-weight: 600; }
+    .footer-brand .nav-mark { background: #fff; color: var(--accent2); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+    footer a { color: #c9d6ee; }
+    footer a:hover { color: #fff; }
   </style>
 </head>
 <body>
 
   <nav>
     <div class="nav-inner">
-      <a href="/" class="nav-brand" style="-webkit-text-fill-color:transparent;">KBTU OPEN FALL 2026</a>
+      <a href="/" class="nav-brand"><span class="nav-mark">K</span>KBTU Open <small>Fall 2026</small></a>
       <button class="nav-hamburger" id="navToggle" aria-label="Toggle menu">
         <span></span><span></span><span></span>
       </button>
       <div class="nav-links" id="navLinks">
-        <a href="/#schedule">Schedule</a>
-        <a href="/#prizes">Prizes</a>
+        <a href="/">Home</a>
         <a href="{% url 'halloffame' %}">Hall of Fame</a>
         <a href="{% url 'archive' %}">Archive</a>
         <a href="/#faq">FAQ</a>
@@ -740,9 +599,15 @@
   </main>
 
   <footer>
-    <a href="https://github.com/ZharaskhanAman/kbtuopen">We ❤️ open source</a>
-    <span>·</span>
-    <a href="https://t.me/nuptebek" target="_blank" rel="noopener">Contact: @nuptebek</a>
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="nav-mark">K</span> KBTU Open · Kazakh-British Technical University, Almaty</div>
+      <div class="footer-links">
+        <a href="{% url 'halloffame' %}">Hall of Fame</a>
+        <a href="{% url 'archive' %}">Archive</a>
+        <a href="https://github.com/ZharaskhanAman/kbtuopen">Open source</a>
+        <a href="https://t.me/nuptebek" target="_blank" rel="noopener">Contact: @nuptebek</a>
+      </div>
+    </div>
   </footer>
 
   <!-- Cloudflare Web Analytics -->

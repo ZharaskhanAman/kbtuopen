@@ -1,116 +1,142 @@
 {% extends "base.html" %}
 
+{% block title %}Teams · KBTU Open{% endblock %}
+
 {% block body %}
 
-<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:40px; margin-bottom:32px;">
-  <div>
-    <h1 style="font-size:1.75rem; font-weight:800; margin-bottom:4px;">Registered Teams</h1>
-    <p style="color:var(--muted); font-size:.9rem;">{{ teams|length }} team{{ teams|length|pluralize }} registered</p>
-  </div>
-  <div style="display:flex; gap:8px;">
-    <a href="/" style="display:inline-block; padding:8px 18px; border-radius:8px; background:var(--surface2); border:1px solid var(--border); color:var(--text); font-size:.875rem; font-weight:600; text-decoration:none;">← Home</a>
-    <a href="{% url 'team' %}" style="display:inline-block; padding:8px 18px; border-radius:8px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:.875rem; font-weight:600; text-decoration:none;">Register</a>
-  </div>
-</div>
+<div class="tm">
+  <header class="tm-head">
+    <div>
+      <p class="tm-eyebrow">Teams</p>
+      <h1>Registered teams</h1>
+      <p class="tm-count"><b id="tmShown">{{ teams|length }}</b> of {{ teams|length }} shown</p>
+    </div>
+    <a href="{% url 'team' %}" class="btn btn-primary tm-register">Register</a>
+  </header>
 
-<div class="teams-table-wrap">
-  <table class="teams-table">
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Team</th>
-        <th>Organization</th>
-        <th>Members</th>
-        <th>Onsite</th>
-        <th>School</th>
-        <th>Women</th>
-        <th>Status</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for team in teams %}
-      <tr>
-        <td class="col-num">{{ forloop.counter }}</td>
-        <td class="col-name">{{ team.name }}</td>
-        <td class="col-org">{{ team.organization }}</td>
-        <td class="col-members">{{ team.members.all|join:", " }}</td>
-        <td class="col-badge">
-          {% if team.is_onsite %}<span class="tag tag--yes">Yes</span>{% else %}<span class="tag tag--no">No</span>{% endif %}
-        </td>
-        <td class="col-badge">
-          {% if team.is_school_team %}<span class="tag tag--yes">Yes</span>{% else %}<span class="tag tag--no">No</span>{% endif %}
-        </td>
-        <td class="col-badge">
-          {% if team.is_women_team %}<span class="tag tag--yes">Yes</span>{% else %}<span class="tag tag--no">No</span>{% endif %}
-        </td>
-        <td class="col-status">
-          <span class="tag tag--status">{{ team.status }}</span>
-        </td>
-      </tr>
-      {% empty %}
-      <tr>
-        <td colspan="8" style="text-align:center; padding:48px 20px; color:var(--muted);">No teams registered yet.</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="tm-tools">
+    <input type="search" id="tmSearch" class="tm-search" placeholder="Search team, organization or member" aria-label="Search teams" autocomplete="off">
+    <div class="tm-filters" role="group" aria-label="Filters">
+      <button type="button" class="tm-chip active" data-filter="all">All</button>
+      <button type="button" class="tm-chip" data-filter="onsite">Onsite</button>
+      <button type="button" class="tm-chip" data-filter="online">Online</button>
+      <button type="button" class="tm-chip" data-filter="school">School</button>
+      <button type="button" class="tm-chip" data-filter="women">Women</button>
+    </div>
+  </div>
+
+  <div class="tm-list" id="tmList">
+    {% for team in teams %}
+    <article class="tm-row"
+      data-text="{{ team.name }} {{ team.organization }} {{ team.members.all|join:' ' }}"
+      data-onsite="{% if team.is_onsite %}1{% else %}0{% endif %}"
+      data-school="{% if team.is_school_team %}1{% else %}0{% endif %}"
+      data-women="{% if team.is_women_team %}1{% else %}0{% endif %}">
+      <span class="tm-num">{{ forloop.counter }}</span>
+      <div class="tm-main">
+        <h2 class="tm-name">{{ team.name }}</h2>
+        <p class="tm-org">{{ team.organization }}</p>
+      </div>
+      <p class="tm-members">{{ team.members.all|join:", " }}</p>
+      <div class="tm-tags">
+        <span class="tag {% if team.is_onsite %}tag--onsite{% else %}tag--no{% endif %}">{% if team.is_onsite %}Onsite{% else %}Online{% endif %}</span>
+        {% if team.is_school_team %}<span class="tag tag--yes">School</span>{% endif %}
+        {% if team.is_women_team %}<span class="tag tag--yes">Women</span>{% endif %}
+        <span class="tag tag--status">{{ team.status }}</span>
+      </div>
+    </article>
+    {% empty %}
+    <p class="tm-empty">No teams registered yet.</p>
+    {% endfor %}
+    <p class="tm-empty" id="tmNone" hidden>No team matches this search.</p>
+  </div>
 </div>
 
 <style>
-  .teams-table-wrap {
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .teams-table {
-    width: 100%;
-    min-width: 720px;
-    border-collapse: collapse;
-    font-size: .875rem;
-  }
-  .teams-table thead tr { border-bottom: 1px solid var(--border); }
-  .teams-table th {
-    padding: 11px 12px;
-    text-align: left;
-    font-size: .65rem;
-    font-weight: 700;
-    letter-spacing: .07em;
-    text-transform: uppercase;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-  .teams-table tbody tr {
-    border-bottom: 1px solid var(--border);
-    transition: background .15s;
-  }
-  .teams-table tbody tr:last-child { border-bottom: none; }
-  .teams-table tbody tr:hover { background: var(--surface2); }
-  .teams-table td {
-    padding: 11px 12px;
-    color: var(--text);
-    vertical-align: top;
-  }
+  .tm { max-width: var(--max); margin: 0 auto; padding-top: 48px; }
+  .tm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+  .tm-eyebrow { font-family: var(--mono); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .tm h1 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+  .tm-count { color: var(--muted); margin-top: 8px; font-size: .95rem; }
+  .tm-count b { font-family: var(--mono); color: var(--accent); }
+  .tm-register { min-width: 0; }
 
-  .col-num     { width: 28px; color: var(--muted); font-size: .78rem; white-space: nowrap; }
-  .col-name    { width: 150px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
-  .col-org     { width: 150px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
-  .col-members { color: var(--muted); font-size: .82rem; line-height: 1.5; }
-  .col-badge   { width: 52px; text-align: center; white-space: nowrap; }
-  .col-status  { width: 80px; text-align: center; white-space: nowrap; }
+  .tm-tools { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  .tm-search { width: 100%; height: 44px; padding: 0 14px; font: inherit; font-size: .95rem; color: var(--text); background: #fff; border: 1px solid var(--border); border-radius: var(--radius); outline: none; transition: border-color .15s; }
+  .tm-search:focus { border-color: var(--accent); }
+  .tm-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tm-chip { height: 36px; padding: 0 16px; font: inherit; font-size: .875rem; font-weight: 600; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: border-color .15s, color .15s, transform .15s; }
+  .tm-chip:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
+  .tm-chip:active { transform: translateY(0); }
+  .tm-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tm-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .tag {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 100px;
-    font-size: .7rem;
-    font-weight: 600;
-    white-space: nowrap;
+  .tm-list { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); overflow: hidden; }
+  .tm-row { display: grid; grid-template-columns: 40px minmax(0, 1.1fr) minmax(0, 1.4fr) auto; gap: 4px 16px; align-items: start; padding: 14px 16px; border-bottom: 1px solid var(--border); transition: background .12s; }
+  .tm-row:last-of-type { border-bottom: 0; }
+  .tm-row:hover { background: var(--surface); }
+  .tm-row[hidden] { display: none; }
+  .tm-num { font-family: var(--mono); font-size: .85rem; color: var(--muted); padding-top: 2px; }
+  .tm-name { font-size: 1rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+  .tm-name::after { display: none; }
+  .tm-org { color: var(--muted); font-size: .88rem; margin-top: 2px; overflow-wrap: anywhere; }
+  .tm-members { color: var(--muted); font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .tm-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 190px; }
+  .tm-empty { padding: 40px 20px; text-align: center; color: var(--muted); }
+  .tm-empty[hidden] { display: none; }
+
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 100px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+  .tag--onsite { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  .tag--yes    { background: rgba(34,197,94,.12); color: #15803d; border: 1px solid rgba(34,197,94,.3); }
+  .tag--no     { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .tag--status { background: transparent; color: var(--muted); border: 1px solid var(--border); text-transform: capitalize; }
+
+  @media (max-width: 720px) {
+    .tm-row { grid-template-columns: 32px minmax(0, 1fr); }
+    .tm-members, .tm-tags { grid-column: 2; }
+    .tm-tags { justify-content: flex-start; max-width: none; margin-top: 6px; }
   }
-  .tag--yes    { background: rgba(34,197,94,.12);  color: #4ade80;      border: 1px solid rgba(34,197,94,.25); }
-  .tag--no     { background: var(--surface2);       color: var(--muted); border: 1px solid var(--border); }
-  .tag--status { background: rgba(79,142,247,.12); color: var(--accent); border: 1px solid rgba(79,142,247,.25); }
 </style>
+
+<script>
+  (function () {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('.tm-row'));
+    var search = document.getElementById('tmSearch');
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.tm-chip'));
+    var shown = document.getElementById('tmShown');
+    var none = document.getElementById('tmNone');
+    var filter = 'all';
+
+    function matches(row) {
+      var q = search.value.trim().toLowerCase();
+      if (q && row.dataset.text.toLowerCase().indexOf(q) === -1) return false;
+      if (filter === 'onsite') return row.dataset.onsite === '1';
+      if (filter === 'online') return row.dataset.onsite === '0';
+      if (filter === 'school') return row.dataset.school === '1';
+      if (filter === 'women') return row.dataset.women === '1';
+      return true;
+    }
+
+    function apply() {
+      var count = 0;
+      rows.forEach(function (row) {
+        var ok = matches(row);
+        row.hidden = !ok;
+        if (ok) count += 1;
+      });
+      shown.textContent = count;
+      none.hidden = count !== 0 || rows.length === 0;
+    }
+
+    search.addEventListener('input', apply);
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        filter = chip.dataset.filter;
+        chips.forEach(function (c) { c.classList.toggle('active', c === chip); });
+        apply();
+      });
+    });
+  })();
+</script>
 
 {% endblock %}

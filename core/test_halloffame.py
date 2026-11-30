@@ -2,6 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from core.archive_data import EDITIONS
+from core.models import ContestSettings
 
 
 class HallOfFameTests(TestCase):
@@ -57,5 +58,94 @@ class ArchiveSponsorsTests(TestCase):
 
     def test_page_shows_sponsors_line_and_older_editions_have_none(self):
         response = self.client.get(reverse('archive'), {'edition': '2026 Fall'})
-        self.assertContains(response, 'Sponsored by Nace.ai, DeepInfra, Diana Bayandina')
+        self.assertContains(response, 'Sponsored by')
+        self.assertEqual(
+            [s['name'] for s in response.context['selected']['sponsor_list']],
+            ['Nace.ai', 'DeepInfra', 'Diana Bayandina'],
+        )
+        self.assertContains(response, 'href="https://nace.ai"')
+        self.assertContains(response, 'Diana Bayandina')
         self.assertEqual(self.sponsors('2019'), '')
+        self.assertNotContains(self.client.get(reverse('archive'), {'edition': '2019'}), 'Sponsored by')
+
+
+class ResultsHomeTests(TestCase):
+    def setUp(self):
+        settings = ContestSettings.load()
+        settings.is_registration_open = False
+        settings.save()
+
+    def test_prizes_live_in_their_own_section_not_in_winners(self):
+        html = self.client.get('/').content.decode()
+        winners = html[html.index('id="winners"'):html.index('id="prizes"')]
+        self.assertNotIn('300K KZT', winners)
+        self.assertIn('300K KZT', html[html.index('id="prizes"'):])
+        self.assertIn('Best women', html[html.index('id="prizes"'):])
+
+    def test_home_shows_fall_2026_results(self):
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        results = response.context['results']
+        self.assertEqual(results['played'], 205)
+        self.assertEqual(
+            [t['team'] for t in results['podium']][0], 'IITU: Nova')
+        self.assertEqual([t['medal'] for t in results['podium']], ['gold', 'silver', 'bronze'])
+        self.assertContains(response, 'Diana Bayandina')
+        self.assertNotContains(response, 'id="countdown"')
+
+
+class RegistrationHomeTests(TestCase):
+    def test_open_registration_shows_countdown_schedule_and_prizes(self):
+        settings = ContestSettings.load()
+        settings.is_registration_open = True
+        settings.save()
+        response = self.client.get('/')
+        self.assertContains(response, 'id="countdown"')
+        self.assertContains(response, 'id="schedule"')
+        self.assertContains(response, 'id="prizes"')
+        self.assertContains(response, 'Register your team')
+        self.assertNotContains(response, 'id="winners"')
+        self.assertContains(response, 'registration is open')
+
+    def test_closed_registration_switches_to_results(self):
+        settings = ContestSettings.load()
+        settings.is_registration_open = False
+        settings.save()
+        response = self.client.get('/')
+        self.assertContains(response, 'id="winners"')
+        self.assertNotContains(response, 'id="countdown"')
+        self.assertNotContains(response, 'Register your team')
+
+
+class HomeTextsFromSettingsTests(TestCase):
+    def configure(self, **fields):
+        settings = ContestSettings.load()
+        for name, value in fields.items():
+            setattr(settings, name, value)
+        settings.save()
+
+    def test_defaults_render_the_current_headline(self):
+        self.configure(is_registration_open=True)
+        response = self.client.get('/')
+        self.assertContains(response, '36th edition · Almaty, KBTU, November 22, 2026')
+        self.assertContains(response, 'KBTU Open <span>Fall 2026</span>')
+        self.assertContains(response, 'data-start="2026-11-22T07:00:00+00:00"')
+
+    def test_edition_season_and_start_come_from_contest_settings(self):
+        from datetime import datetime, timezone
+        self.configure(
+            is_registration_open=True,
+            edition_number='37th',
+            season='Spring 2027',
+            start_at=datetime(2027, 4, 5, 7, 0, tzinfo=timezone.utc),
+        )
+        response = self.client.get('/')
+        self.assertContains(response, '37th edition · Almaty, KBTU, April 5, 2027')
+        self.assertContains(response, 'KBTU Open <span>Spring 2027</span>')
+        self.assertContains(response, 'og:title" content="KBTU Open Spring 2027: registration is open"')
+
+    def test_results_mode_uses_the_same_fields(self):
+        self.configure(is_registration_open=False, season='Spring 2027')
+        response = self.client.get('/')
+        self.assertContains(response, 'KBTU Open <span>Spring 2027</span>')
+        self.assertNotContains(response, 'registration is open')
