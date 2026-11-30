@@ -186,12 +186,16 @@ def halloffame_view(request):
 
 
 def archive_standings_view(request):
-    from core.archive_data import EDITIONS
+    from core.archive_data import EDITIONS, sponsors_for
     selected = request.GET.get('edition', EDITIONS[0]['edition'])
     edition_data = next((e for e in EDITIONS if e['edition'] == selected), EDITIONS[0])
     return render(request, 'archive_standings.html', {
         'editions': EDITIONS,
-        'selected': {**edition_data, 'teams': _with_medals(edition_data['teams'])},
+        'selected': {
+            **edition_data,
+            'teams': _with_medals(edition_data['teams']),
+            'sponsors': sponsors_for(edition_data['edition']),
+        },
     })
 
 

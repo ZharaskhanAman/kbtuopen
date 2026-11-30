@@ -41,3 +41,21 @@ class ArchiveMedalsTests(TestCase):
         self.assertEqual([t['medal'] for t in medalled], ['gold', 'silver', 'bronze'])
         self.assertTrue(all(not t['unofficial'] for t in medalled))
         self.assertEqual(medalled[0]['team'], 'IITU: Nova')
+
+
+class ArchiveSponsorsTests(TestCase):
+    def sponsors(self, edition):
+        return self.client.get(reverse('archive'), {'edition': edition}).context['selected']['sponsors']
+
+    def test_2026_sponsors(self):
+        self.assertEqual(self.sponsors('2026 Fall'), 'Nace.ai, DeepInfra, Diana Bayandina')
+        self.assertEqual(self.sponsors('2026 Spring'), 'Nace.ai, DeepInfra, Diana Bayandina')
+
+    def test_2022_to_2025_sponsored_by_khan_group(self):
+        for edition in ('2025 Fall', '2025 Spring', '2024 Fall', '2023 Spring', '2022 Spring'):
+            self.assertEqual(self.sponsors(edition), 'Khan Group')
+
+    def test_page_shows_sponsors_line_and_older_editions_have_none(self):
+        response = self.client.get(reverse('archive'), {'edition': '2026 Fall'})
+        self.assertContains(response, 'Sponsored by Nace.ai, DeepInfra, Diana Bayandina')
+        self.assertEqual(self.sponsors('2019'), '')

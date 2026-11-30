@@ -992,3 +992,14 @@ EDITIONS = [
         ],
     },
 ]
+
+# Sponsors by contest year; editions outside these ranges have none listed.
+SPONSORS_BY_YEAR = {
+    2026: "Nace.ai, DeepInfra, Diana Bayandina",
+    **{year: "Khan Group" for year in range(2022, 2026)},
+}
+
+
+def sponsors_for(edition_name):
+    """Return the sponsors line for an edition like '2026 Fall', or ''."""
+    return SPONSORS_BY_YEAR.get(int(edition_name[:4]), "")

@@ -19,6 +19,7 @@
   <div class="archive-header">
     <div>
       <div class="archive-edition-title">{{ selected.edition }}</div>
+      {% if selected.sponsors %}<div class="archive-sponsors">Sponsored by {{ selected.sponsors }}</div>{% endif %}
       <div style="font-size:.82rem;color:var(--muted);">{{ selected.teams|length }} participants</div>
     </div>
     {% if selected.url %}
@@ -129,6 +130,7 @@
   .row-bronze td { background: rgba(180,83,9,.04); }
   .row-unofficial td { opacity: .6; }
 
+  .archive-sponsors { font-size: .85rem; color: var(--muted); margin: 2px 0 4px; }
   .badge-unofficial {
     display: inline-block;
     font-size: .7rem;
