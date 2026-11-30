@@ -178,7 +178,11 @@ def delete_team(request):
 
 def halloffame_view(request):
     from core.archive_data import EDITIONS
-    return render(request, 'halloffame.html', {'editions': EDITIONS})
+    editions = [
+        {**edition, 'podium': [t for t in edition['teams'] if not t['unofficial']][:3]}
+        for edition in EDITIONS
+    ]
+    return render(request, 'halloffame.html', {'editions': editions})
 
 
 def archive_standings_view(request):

@@ -11,7 +11,7 @@
       <div class="hof-year">{{ ed.edition }}</div>
       <a href="{% url 'archive' %}?edition={{ ed.edition|urlencode }}" class="hof-standings-link">full standings ↗</a>
       <div class="hof-podium">
-        {% for t in ed.teams|slice:":3" %}
+        {% for t in ed.podium %}
         <div class="hof-place {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% else %}bronze{% endif %}">
           {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% else %}🥉{% endif %}
           <div>
