@@ -42,11 +42,11 @@
       </thead>
       <tbody>
         {% for t in selected.teams %}
-        <tr class="{% if t.unofficial %}row-unofficial{% endif %} {% if forloop.counter == 1 %}row-gold{% elif forloop.counter == 2 %}row-silver{% elif forloop.counter == 3 %}row-bronze{% endif %}">
+        <tr class="{% if t.unofficial %}row-unofficial{% endif %} {% if t.medal %}row-{{ t.medal }}{% endif %}">
           <td class="rank-cell">
-            {% if forloop.counter == 1 %}🥇
-            {% elif forloop.counter == 2 %}🥈
-            {% elif forloop.counter == 3 %}🥉
+            {% if t.medal == 'gold' %}🥇
+            {% elif t.medal == 'silver' %}🥈
+            {% elif t.medal == 'bronze' %}🥉
             {% else %}{{ t.rank }}{% endif %}
           </td>
           <td class="team-cell">
@@ -131,7 +131,7 @@
 
   .badge-unofficial {
     display: inline-block;
-    font-size: .65rem;
+    font-size: .7rem;
     font-weight: 600;
     padding: 1px 6px;
     border-radius: 4px;

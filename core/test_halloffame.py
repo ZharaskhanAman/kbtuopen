@@ -31,3 +31,13 @@ class HallOfFameTests(TestCase):
         response = self.client.get(reverse('archive'), {'edition': '2026 Fall'})
         self.assertContains(response, 'Soooooooooo-fi-ia')
         self.assertContains(response, 'badge-unofficial')
+
+
+class ArchiveMedalsTests(TestCase):
+    def test_only_official_teams_get_medals(self):
+        response = self.client.get(reverse('archive'), {'edition': '2026 Fall'})
+        teams = response.context['selected']['teams']
+        medalled = [t for t in teams if t['medal']]
+        self.assertEqual([t['medal'] for t in medalled], ['gold', 'silver', 'bronze'])
+        self.assertTrue(all(not t['unofficial'] for t in medalled))
+        self.assertEqual(medalled[0]['team'], 'IITU: Nova')

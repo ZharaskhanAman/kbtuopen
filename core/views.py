@@ -191,8 +191,23 @@ def archive_standings_view(request):
     edition_data = next((e for e in EDITIONS if e['edition'] == selected), EDITIONS[0])
     return render(request, 'archive_standings.html', {
         'editions': EDITIONS,
-        'selected': edition_data,
+        'selected': {**edition_data, 'teams': _with_medals(edition_data['teams'])},
     })
+
+
+MEDALS = ('gold', 'silver', 'bronze')
+
+
+def _with_medals(teams):
+    """Annotate teams with a medal: only the first three official teams get one."""
+    result, awarded = [], 0
+    for team in teams:
+        medal = None
+        if not team['unofficial'] and awarded < len(MEDALS):
+            medal = MEDALS[awarded]
+            awarded += 1
+        result.append({**team, 'medal': medal})
+    return result
 
 
 def contest_view(request):
